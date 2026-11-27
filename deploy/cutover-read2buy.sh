@@ -31,7 +31,7 @@ APP_NAME=Read2Buy
 APP_ENV=production
 APP_URL=https://read2buy.com
 BIND_ADDR=127.0.0.1:9009
-DATABASE_URL=mysql://read2buy_user:${DB_PASS}@127.0.0.1:3306/read2buy_db
+DATABASE_URL=sqlite:///var/www/read2buy/shared/database/database.sqlite?mode=rwc
 SESSION_COOKIE_NAME=read2buy_session
 SESSION_LIFETIME=120
 READ2BUY_WORKSPACE_ROOT=/var/www/read2buy-rust/current
