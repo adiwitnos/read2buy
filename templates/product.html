@@ -1,0 +1,191 @@
+{% extends "layout.html" %}
+{% block meta_extra %}
+<script type="application/ld+json">{{ json_ld|safe }}</script>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white border-b border-stone-200/80 py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="flex items-center gap-2 text-xs text-stone-500">
+            <a href="/" class="hover:text-stone-900 transition-colors">Home</a>
+            <span>/</span>
+            {% if let Some(cn) = prod.collection_name %}{% if let Some(cs) = prod.collection_slug %}
+                <a href="/collections/{{ cs }}" class="hover:text-stone-900 transition-colors">{{ cn }}</a>
+                <span>/</span>
+            {% endif %}{% endif %}
+            <span class="text-stone-800 font-semibold truncate">{{ prod.name }}</span>
+        </nav>
+    </div>
+</div>
+
+<section class="py-12 bg-white border-b border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div class="lg:col-span-6 space-y-4">
+                <div class="aspect-4/3 bg-stone-100 rounded-2xl overflow-hidden border border-stone-200/80 shadow-xs">
+                    {% if let Some(img) = prod.primary_image %}
+                        <img src="{{ img }}" alt="{{ prod.name }}" class="w-full h-full object-cover object-center">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-stone-400 bg-stone-100"><span class="text-xs uppercase tracking-widest font-mono">Editorial Documentation Photo</span></div>
+                    {% endif %}
+                </div>
+                {% if let Some(sc) = prod.score %}
+                    <div class="flex items-center justify-between p-3.5 bg-stone-50 rounded-xl border border-stone-200/70 text-xs">
+                        <span class="text-stone-600">Evaluation Method: <strong>{{ sc.evaluation_method_label }}</strong></span>
+                        <span class="text-stone-400 font-mono">{{ sc.tested_label }}</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="lg:col-span-6 flex flex-col justify-between space-y-6">
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        {% if let Some(b) = prod.brand %}<span class="text-xs uppercase tracking-[0.2em] font-semibold text-stone-400">{{ b }}</span><span class="text-stone-300">•</span>{% endif %}
+                        <span class="text-xs text-stone-500 font-medium">{{ prod.category_name }}</span>
+                    </div>
+                    <h1 class="font-serif-editorial text-3xl sm:text-4xl font-bold text-stone-900 leading-tight">{{ prod.name }}</h1>
+                    {% if let Some(t) = prod.tagline %}<p class="text-base text-stone-600 font-light italic">"{{ t }}"</p>{% endif %}
+                    {% if let Some(s) = prod.summary %}<p class="pt-2 text-sm text-stone-700 leading-relaxed">{{ s }}</p>{% endif %}
+
+                    <div class="pt-2">
+                        {% if nav.auth_user_id.is_some() %}
+                            <form method="POST" action="/bookmark/{{ prod.id }}" class="inline-block">
+                                <input type="hidden" name="_token" value="{{ nav.csrf_token }}">
+                                <button type="submit" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors border cursor-pointer {% if prod.is_bookmarked %}bg-amber-100 text-amber-900 border-amber-300{% else %}bg-white text-stone-700 border-stone-300 hover:bg-stone-50{% endif %}">
+                                    <span>{% if prod.is_bookmarked %}Saved to Bookmarks{% else %}Save to Bookmarks{% endif %}</span>
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="/login" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors border bg-white text-stone-600 border-stone-300 hover:bg-stone-50">
+                                <span>Sign In to Bookmark</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="bg-[#faf8f5] rounded-xl border border-stone-200 p-6 space-y-4 shadow-xs">
+                    <div class="flex items-center justify-between pb-3 border-b border-stone-200/70">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-wider font-bold text-stone-500 block">Verified Official Retailers</span>
+                            <span class="text-xs text-emerald-800 font-medium flex items-center gap-1 mt-0.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Official &amp; Warrantied Partner</span>
+                        </div>
+                        <a href="/affiliate-disclosure" class="text-[10px] text-stone-400 underline hover:text-stone-600">Affiliate Disclosure</a>
+                    </div>
+
+                    {% if !prod.all_offers.is_empty() %}
+                        <div class="space-y-3">
+                            {% for off in prod.all_offers %}
+                                <div class="bg-white p-4 rounded-lg border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold text-stone-900">{{ off.seller_name }}</span>
+                                            {% if let Some(sb) = off.seller_badge %}<span class="text-[10px] px-2 rounded bg-amber-50 text-amber-900 font-semibold border border-amber-200">{{ sb }}</span>{% endif %}
+                                        </div>
+                                        <div class="text-xs text-stone-500 mt-1">
+                                            Platform: <strong>{{ off.platform_label }}</strong>
+                                            {% if let Some(pf) = off.price_formatted %} • <span class="font-mono font-bold text-stone-900">{{ pf }}</span>{% endif %}
+                                        </div>
+                                    </div>
+                                    <a href="/out/{{ off.id }}" target="_blank" rel="nofollow sponsored" class="inline-flex items-center justify-center px-5 py-2.5 bg-stone-900 text-white rounded-md text-xs uppercase tracking-wider font-semibold hover:bg-stone-800 transition-colors whitespace-nowrap shadow-xs">
+                                        Check on {{ off.platform_label }}
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-xs text-stone-500 italic p-3 bg-white rounded border border-stone-200 text-center">Official retail links are currently being updated.</div>
+                    {% endif %}
+                    <div class="text-[11px] text-stone-500 pt-1 leading-normal">* Read2Buy.com connects you directly to verified stores. Transactions, warranties, and shipping are fulfilled by the respective official retailer.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-[#faf8f5]">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        {% if let Some(note) = prod.primary_note %}
+            <div class="bg-white rounded-2xl border border-stone-200/90 p-6 sm:p-10 shadow-xs space-y-8">
+                <div class="border-b border-stone-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-widest text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">Specification Audit &amp; Trade-off Matrix</span>
+                        <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-stone-900 mt-2">Verified Strengths vs Real Limitations</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="text-stone-500">Evidence Strength:</span>
+                        <span class="px-2.5 py-0.5 rounded text-xs font-semibold border {{ note.evidence_badge }}">{{ note.evidence_label }}</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-emerald-50/40 rounded-xl border border-emerald-200/80 p-6 space-y-3">
+                        <div class="text-emerald-900 font-bold text-sm">Key Strengths (Verified Facts)</div>
+                        <ul class="space-y-2 text-xs text-stone-700 leading-relaxed pt-1">
+                            {% for pro in note.key_strengths %}<li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span>{{ pro }}</span></li>{% endfor %}
+                        </ul>
+                    </div>
+                    <div class="bg-rose-50/40 rounded-xl border border-rose-200/80 p-6 space-y-3">
+                        <div class="text-rose-900 font-bold text-sm">Limitations &amp; Trade-offs (Rarely Disclosed)</div>
+                        <ul class="space-y-2 text-xs text-stone-700 leading-relaxed pt-1">
+                            {% for con in note.limitations %}<li class="flex items-start gap-2"><span class="text-rose-600 font-bold">•</span><span>{{ con }}</span></li>{% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+                    <div class="p-5 bg-stone-50 rounded-xl border border-stone-200/70 space-y-1.5">
+                        <strong class="text-stone-900 font-bold text-sm block">Best Suited For:</strong>
+                        <p class="text-stone-600 leading-relaxed">{% if let Some(u) = note.useful_for %}{{ u }}{% else %}-{% endif %}</p>
+                    </div>
+                    <div class="p-5 bg-stone-50 rounded-xl border border-stone-200/70 space-y-1.5">
+                        <strong class="text-stone-900 font-bold text-sm block">When You Shouldn't Buy:</strong>
+                        <p class="text-stone-600 leading-relaxed">{% if let Some(v) = note.verdict %}{{ v }}{% else %}Consider whether your existing equipment already fulfills your core needs.{% endif %}</p>
+                    </div>
+                </div>
+                {% if !note.sources.is_empty() %}
+                    <div class="pt-4 border-t border-stone-100 text-[11px] text-stone-400 flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <span class="font-medium text-stone-600">Specification Verification Sources:</span>
+                        {% for src in note.sources %}<a href="{{ src.url }}" target="_blank" rel="nofollow noopener" class="underline hover:text-stone-700">{{ src.publisher }} (inspected {{ src.inspected_at }})</a>{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if let Some(score) = prod.score %}
+            <div>
+                <div class="text-center max-w-xl mx-auto space-y-2 mb-8">
+                    <span class="text-xs uppercase font-bold tracking-[0.2em] text-stone-500">Comprehensive Evaluation</span>
+                    <h2 class="font-serif-editorial text-3xl font-bold text-stone-900">The Read2Buy Standard Scorecard</h2>
+                    <p class="text-xs sm:text-sm text-stone-600">Complete transparency on why this instrument was selected, technical merits, and key trade-offs.</p>
+                </div>
+                {% include "partials/scorecard.html" %}
+            </div>
+        {% endif %}
+
+        {% if !prod.specs_list.is_empty() %}
+            <div class="bg-white rounded-xl border border-stone-200 p-6 sm:p-8 space-y-4">
+                <h3 class="font-serif-editorial text-xl font-bold text-stone-900 pb-2 border-b border-stone-100">Technical Specifications</h3>
+                <dl class="divide-y divide-stone-100 text-sm">
+                    {% for sp in prod.specs_list %}
+                        <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="font-medium text-stone-500">{{ sp.label }}</dt>
+                            <dd class="mt-1 sm:mt-0 sm:col-span-2 text-stone-900 font-mono text-xs sm:text-sm">{{ sp.value }}</dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{% if !related.is_empty() %}
+<section class="py-16 bg-white border-t border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h3 class="font-serif-editorial text-2xl font-bold text-stone-900 mb-8">Related Curated Products</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
+            {% for product in related %}
+                {% include "partials/product_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

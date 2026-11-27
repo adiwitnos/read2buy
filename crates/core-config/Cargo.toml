@@ -1,0 +1,8 @@
+[package]
+name = "core-config"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+dotenvy.workspace = true
+thiserror.workspace = true

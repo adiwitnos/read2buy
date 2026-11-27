@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+{% block meta_extra %}
+{% if let Some(ld) = json_ld %}<script type="application/ld+json">{{ ld|safe }}</script>{% endif %}
+{% endblock %}
+
+{% block content %}
+<article class="bg-[#faf8f5] pb-24">
+    <header class="bg-white border-b border-stone-200/80 pt-16 pb-16">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+                <span class="px-3 py-1 bg-stone-100 text-stone-800 rounded-full font-semibold uppercase tracking-wider text-[10px]">{% if let Some(cn) = item.category_name %}{{ cn }}{% else %}{{ item.content_type }}{% endif %}</span>
+                <span class="text-stone-400">&bull;</span>
+                <span class="text-stone-500 font-mono">{{ item.reading_time_minutes }} min read</span>
+                <span class="text-stone-400">&bull;</span>
+                <span class="text-stone-500">{{ item.published_short }}</span>
+            </div>
+            <h1 class="font-serif-editorial text-3xl sm:text-5xl font-bold tracking-tight text-stone-900 leading-[1.2]">{{ item.title }}</h1>
+            {% if let Some(hl) = item.headline %}<p class="text-lg sm:text-xl text-stone-700 font-light leading-relaxed">{{ hl }}</p>{% endif %}
+            {% if let Some(ex) = item.excerpt %}
+                <div class="p-5 bg-stone-50 rounded-xl border-l-4 border-stone-800 text-stone-700 text-sm leading-relaxed">
+                    <strong class="block text-xs uppercase tracking-wider text-stone-500 mb-1">Quick Takeaway</strong>
+                    {{ ex }}
+                </div>
+            {% endif %}
+            {% include "partials/disclosure_box.html" %}
+        </div>
+    </header>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 space-y-12">
+        {% if !tiers.is_empty() %}
+            <section class="space-y-6">
+                <div class="border-b border-stone-200 pb-3">
+                    <span class="text-xs uppercase font-bold tracking-widest text-stone-500">Curation Structure</span>
+                    <h2 class="font-serif-editorial text-2xl font-bold text-stone-900">Three Alternative Tiers: Matched to Utility &amp; Budget</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {% for t in tiers %}
+                        <div class="bg-white rounded-xl border border-stone-200/90 p-5 flex flex-col justify-between shadow-xs {% if t.key == "select" %}ring-2 ring-stone-900/10{% endif %}">
+                            <div class="space-y-3">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border {{ t.badge_classes }}">{{ t.label }}</span>
+                                <p class="text-[11px] text-stone-500 leading-normal">{{ t.definition }}</p>
+                                {% for p in t.products %}
+                                    <div class="pt-3 border-t border-stone-100 space-y-2">
+                                        <h3 class="font-serif-editorial text-base font-bold text-stone-900"><a href="/products/{{ p.slug }}" class="hover:text-stone-600">{{ p.name }}</a></h3>
+                                        {% if let Some(cr) = p.pivot_curation_reason %}<p class="text-xs text-stone-600 italic bg-stone-50 p-2.5 rounded">&ldquo;{{ cr }}&rdquo;</p>{% endif %}
+                                        <div class="text-xs font-mono font-semibold text-stone-800">{{ p.price_display }}</div>
+                                        {% if let Some(off) = p.primary_offer %}
+                                            <a href="/out/{{ off.id }}" target="_blank" rel="sponsored noopener" class="w-full inline-flex items-center justify-center px-3 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg bg-stone-900 text-white hover:bg-stone-800">Check Verified Store</a>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        <section class="bg-white rounded-xl border border-stone-200/80 p-6 sm:p-10 shadow-xs prose prose-stone max-w-none text-stone-800 leading-relaxed">
+            {{ item.body_html|safe }}
+        </section>
+
+        {% if !related.is_empty() %}
+            <section class="border-t border-stone-200 pt-10 space-y-4">
+                <h3 class="font-serif-editorial text-xl font-bold text-stone-900">Related Reading</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {% for r in related %}
+                        <div class="bg-white p-5 rounded-xl border border-stone-200/80 space-y-2">
+                            <span class="text-[10px] uppercase font-bold text-stone-400">{% if let Some(cn) = r.category_name %}{{ cn }}{% else %}{{ r.content_type }}{% endif %}</span>
+                            <h4 class="font-serif-editorial text-sm font-bold text-stone-900 line-clamp-2"><a href="{{ base_path }}/{{ r.slug }}" class="hover:underline">{{ r.title }}</a></h4>
+                            {% if let Some(ex) = r.excerpt %}<p class="text-xs text-stone-500 line-clamp-2">{{ ex }}</p>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    </div>
+</article>
+{% endblock %}

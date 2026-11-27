@@ -1,0 +1,20 @@
+[Unit]
+Description=Read2Buy Rust Axum Service
+After=network.target mariadb.service mysql.service
+
+[Service]
+Type=simple
+User=sumo_read2buy
+Group=sumo_read2buy
+WorkingDirectory=/var/www/read2buy-rust/current
+EnvironmentFile=/var/www/read2buy-rust/current/.env
+ExecStart=/var/www/read2buy-rust/current/read2buy
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+MemoryMax=256M
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

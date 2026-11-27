@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="py-12 sm:py-16 bg-white border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-100 text-stone-800 text-xs uppercase tracking-widest font-semibold border border-stone-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-stone-900"></span>
+                <span>{{ badge_label }}</span>
+            </div>
+            <h1 class="font-serif-editorial text-3xl sm:text-5xl font-bold tracking-tight text-stone-900">{{ heading }}</h1>
+            <p class="text-base sm:text-lg text-stone-600 font-light leading-relaxed">{{ subtitle }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="py-12 sm:py-16 bg-[#faf8f5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {% if items.is_empty() %}
+            <div class="text-center py-20 bg-white rounded-xl border border-stone-200/80 p-8 space-y-3">
+                <p class="text-stone-500 font-light">No entries published yet.</p>
+                <a href="/" class="text-xs uppercase font-semibold text-stone-900 underline">Return to Home</a>
+            </div>
+        {% else %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {% for item in items %}
+                    <article class="bg-white rounded-xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-md hover:border-stone-300 transition-all flex flex-col justify-between">
+                        <div class="p-6 space-y-4">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-[11px] uppercase tracking-wider font-semibold text-stone-500 bg-stone-100 px-2 py-0.5 rounded">{% if let Some(cn) = item.category_name %}{{ cn }}{% else %}{{ item.content_type }}{% endif %}</span>
+                                <span class="text-stone-400 font-mono">{{ item.reading_time_minutes }} min read</span>
+                            </div>
+                            <h2 class="font-serif-editorial text-xl font-bold text-stone-900 hover:text-stone-700 transition-colors leading-snug">
+                                <a href="{{ base_path }}/{{ item.slug }}">{{ item.title }}</a>
+                            </h2>
+                            {% if let Some(ex) = item.excerpt %}<p class="text-sm text-stone-600 line-clamp-3 leading-relaxed">{{ ex }}</p>{% endif %}
+                        </div>
+                        <div class="p-6 pt-0 border-t border-stone-100 mt-4 flex items-center justify-between">
+                            <span class="text-xs text-stone-400">{{ item.published_short }}</span>
+                            <a href="{{ base_path }}/{{ item.slug }}" class="inline-flex items-center gap-1 text-xs uppercase font-semibold text-stone-900 hover:text-stone-600 transition-colors">
+                                <span>{{ cta_label }} &rarr;</span>
+                            </a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

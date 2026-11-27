@@ -1,0 +1,99 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="bg-[#faf8f5] min-h-[calc(100vh-160px)] py-8 sm:py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        {% if active_tab == "showroom" %}
+            <div class="bg-white rounded-xl border border-stone-200/80 p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center text-[10px] font-bold uppercase tracking-widest text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-200 mb-2">Showroom Curation</span>
+                    <h1 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">Explore Showroom</h1>
+                    <p class="mt-1 text-xs sm:text-sm text-stone-600 max-w-xl">Curated instruments audited through independent research and zero-paid review methodologies.</p>
+                </div>
+                <a href="/" class="px-4 py-2.5 bg-stone-100 text-stone-800 rounded-lg text-xs uppercase font-semibold tracking-wider hover:bg-stone-200 border border-stone-200 shrink-0">Open Public Showroom &rarr;</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {% for product in showroom_products %}
+                    {% include "partials/product_card.html" %}
+                {% endfor %}
+            </div>
+        {% else if active_tab == "guides" %}
+            <div class="bg-white rounded-xl border border-stone-200/80 p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center text-[10px] font-bold uppercase tracking-widest text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-200 mb-2">Problem-Led Architecture</span>
+                    <h1 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">Practical Buying Guides</h1>
+                </div>
+                <a href="/guides" class="px-4 py-2.5 bg-stone-100 text-stone-800 rounded-lg text-xs uppercase font-semibold tracking-wider hover:bg-stone-200 border border-stone-200 shrink-0">Open Public Guides &rarr;</a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for g in guides %}
+                    <article class="bg-white rounded-xl border border-stone-200/80 p-6 shadow-xs flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <span class="text-stone-400 font-mono text-[11px]">{{ g.reading_time_minutes }} min read</span>
+                            <h3 class="font-serif-editorial text-lg font-bold text-stone-900"><a href="/guides/{{ g.slug }}">{{ g.title }}</a></h3>
+                            {% if let Some(ex) = g.excerpt %}<p class="text-xs text-stone-600 line-clamp-3">{{ ex }}</p>{% endif %}
+                        </div>
+                        <a href="/guides/{{ g.slug }}" class="text-xs uppercase font-semibold text-stone-900 hover:underline">Read Guide &rarr;</a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else if active_tab == "stories" %}
+            <div class="bg-white rounded-xl border border-stone-200/80 p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center text-[10px] font-bold uppercase tracking-widest text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-200 mb-2">Story-Led Architecture</span>
+                    <h1 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">Consumer Stories</h1>
+                </div>
+                <a href="/stories" class="px-4 py-2.5 bg-stone-100 text-stone-800 rounded-lg text-xs uppercase font-semibold tracking-wider hover:bg-stone-200 border border-stone-200 shrink-0">Open Public Stories &rarr;</a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% for s in stories %}
+                    <article class="bg-white rounded-xl border border-stone-200/80 p-6 shadow-xs flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <span class="text-stone-400 font-mono text-[11px]">{{ s.reading_time_minutes }} min read</span>
+                            <h3 class="font-serif-editorial text-xl font-bold text-stone-900"><a href="/stories/{{ s.slug }}">{{ s.title }}</a></h3>
+                            {% if let Some(ex) = s.excerpt %}<p class="text-xs text-stone-600 line-clamp-3">{{ ex }}</p>{% endif %}
+                        </div>
+                        <a href="/stories/{{ s.slug }}" class="text-xs uppercase font-semibold text-stone-900 hover:underline">Read Story &rarr;</a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-white rounded-xl border border-stone-200/80 p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center text-[10px] font-bold uppercase tracking-widest text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-200 mb-2">Personal Collection</span>
+                    <h1 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">Bookmarked Products</h1>
+                    <p class="mt-1 text-xs sm:text-sm text-stone-600 max-w-xl">Your saved curated instruments for side-by-side trade-off benchmarking and direct verified store access.</p>
+                </div>
+                <a href="/dashboard?tab=showroom" class="px-4 py-2.5 bg-stone-900 text-white rounded-lg text-xs uppercase font-semibold tracking-wider hover:bg-stone-800 transition-colors shadow-xs shrink-0">+ Explore Products</a>
+            </div>
+            {% if !bookmarks.is_empty() %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    {% for bm in bookmarks %}
+                        <div class="bg-white rounded-xl border border-stone-200/80 p-5 shadow-xs flex flex-col justify-between space-y-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-stone-400 block">{{ bm.product.category_name }}</span>
+                                    <h3 class="font-serif-editorial text-lg font-bold text-stone-900 mt-0.5"><a href="/products/{{ bm.product.slug }}">{{ bm.product.name }}</a></h3>
+                                </div>
+                                <form method="POST" action="/bookmark/{{ bm.id }}">
+                                    <input type="hidden" name="_token" value="{{ nav.csrf_token }}">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 cursor-pointer">Remove</button>
+                                </form>
+                            </div>
+                            <div class="flex items-center justify-between pt-3 border-t border-stone-100 text-xs">
+                                <span class="font-mono font-bold text-stone-900">{{ bm.product.price_display }}</span>
+                                <a href="/products/{{ bm.product.slug }}" class="font-semibold text-stone-800 hover:underline">Open Review &rarr;</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="bg-white rounded-xl border border-stone-200/80 p-12 text-center shadow-xs space-y-3">
+                    <p class="text-stone-500 font-light text-sm">You haven't bookmarked any products yet.</p>
+                    <a href="/dashboard?tab=showroom" class="inline-block px-5 py-2.5 bg-stone-900 text-white rounded-lg text-xs uppercase font-semibold hover:bg-stone-800">Explore Showroom</a>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

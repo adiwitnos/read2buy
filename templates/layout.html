@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ nav.page_title }}</title>
+    <meta name="description" content="{{ nav.meta_description }}">
+
+    <meta property="og:title" content="{{ nav.page_title }}">
+    <meta property="og:description" content="{{ nav.meta_description }}">
+    <meta property="og:type" content="{{ nav.og_type }}">
+    <meta property="og:site_name" content="{{ nav.site_name }}">
+    {% if !nav.canonical_url.is_empty() %}
+    <link rel="canonical" href="{{ nav.canonical_url }}">
+    <meta property="og:url" content="{{ nav.canonical_url }}">
+    {% endif %}
+    {% if let Some(img) = nav.og_image %}
+    <meta property="og:image" content="{{ img }}">
+    {% endif %}
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ nav.page_title }}">
+    <meta name="twitter:description" content="{{ nav.meta_description }}">
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    {% block meta_extra %}{% endblock %}
+
+    {% if !nav.ga_id.is_empty() %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ nav.ga_id }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '{{ nav.ga_id }}');
+    </script>
+    {% endif %}
+
+    {% if !nav.meta_pixel_id.is_empty() %}
+    <script>
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '{{ nav.meta_pixel_id }}');
+        fbq('track', 'PageView');
+    </script>
+    {% endif %}
+
+    {% if !nav.custom_head.is_empty() %}
+    {{ nav.custom_head|safe }}
+    {% endif %}
+
+    <script>
+        if (localStorage.getItem('member_sidebar_collapsed') === 'true') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        }
+    </script>
+    <style>
+        @media (min-width: 1024px) {
+            #member-sidebar {
+                position: sticky !important;
+                top: 5rem !important;
+                height: calc(100vh - 5rem) !important;
+                width: 16rem;
+                min-width: 16rem;
+                max-width: 16rem;
+                transform: none !important;
+                margin-right: 1.5rem;
+                transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .sidebar-collapsed #member-sidebar {
+                width: 4.25rem !important;
+                min-width: 4.25rem !important;
+                max-width: 4.25rem !important;
+            }
+        }
+        @media (max-width: 1023px) {
+            #member-sidebar {
+                position: fixed !important;
+                top: 5rem;
+                bottom: 0;
+                left: 0;
+                width: 16rem !important;
+                min-width: 16rem !important;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+            }
+            #member-sidebar.sidebar-mobile-open {
+                transform: translateX(0) !important;
+            }
+        }
+        .sidebar-collapsed #member-sidebar .sidebar-text-expandable { display: none !important; }
+        .sidebar-collapsed #member-sidebar .sidebar-item-inner { justify-content: center !important; padding-left: 0.5rem !important; padding-right: 0.5rem !important; }
+        .sidebar-collapsed #member-sidebar #sidebar-rail-icon { transform: rotate(180deg) !important; }
+    </style>
+
+    <link rel="stylesheet" href="/build/{{ nav.fonts_css_asset }}">
+    <link rel="stylesheet" href="/build/{{ nav.css_asset }}">
+    <script type="module" src="/build/{{ nav.js_asset }}"></script>
+</head>
+<body class="bg-[#faf8f5] text-[#1c1d20] flex flex-col min-h-screen selection:bg-stone-800 selection:text-white">
+
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b border-stone-200/80 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                {% if nav.auth_user_id.is_some() %}
+                    <button type="button" id="sidebar-toggle-btn" class="p-2 rounded-lg text-stone-600 hover:text-stone-950 hover:bg-stone-100 transition-colors cursor-pointer" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                {% endif %}
+
+                <a href="/" class="group shrink-0" title="Read2Buy">
+                    <span class="font-serif-editorial text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 group-hover:text-stone-700 transition-colors">
+                        Read<span class="text-[#e94000]">2</span>Buy
+                    </span>
+                </a>
+            </div>
+
+            {% if nav.auth_user_id.is_none() %}
+                <nav class="hidden lg:flex items-center gap-7 text-xs uppercase tracking-wider font-semibold text-stone-600">
+                    <a href="/#panduan-kurasi" class="hover:text-stone-950 transition-colors">Buying Guides</a>
+                    <a href="/#komparasi-produk" class="hover:text-stone-950 transition-colors">Compare</a>
+                    <a href="/stories" class="hover:text-stone-950 transition-colors">Stories</a>
+                    <a href="/philosophy" class="hover:text-stone-950 transition-colors">Philosophy</a>
+                </nav>
+
+                <div class="flex items-center gap-3 sm:gap-6">
+                    <form action="/" method="GET" class="relative w-44 sm:w-64 md:w-80">
+                        <input
+                            type="search"
+                            name="q"
+                            value="{{ nav.search_query }}"
+                            placeholder="Search Products..."
+                            class="w-full px-4 py-2 text-xs sm:text-sm bg-stone-100 hover:bg-stone-50 focus:bg-white border border-stone-300 rounded-full focus:outline-none focus:ring-1 focus:ring-stone-900 focus:border-stone-900 transition-all text-stone-900 placeholder:text-stone-400"
+                        />
+                    </form>
+
+                    <a href="/login" class="px-4 py-2 text-xs uppercase tracking-wider font-semibold rounded-md bg-stone-900 text-white hover:bg-stone-800 transition-colors shadow-xs shrink-0">
+                        Log In
+                    </a>
+                </div>
+            {% else %}
+                <div class="flex items-center gap-4 sm:gap-6 shrink-0">
+                    <a href="{% if nav.auth_is_admin %}/admin{% else %}/dashboard{% endif %}" class="text-xs sm:text-sm font-semibold text-stone-900 hover:text-stone-600 transition-colors py-1.5 px-3 rounded-md hover:bg-stone-100 border border-transparent hover:border-stone-200" title="{{ nav.auth_user_name }}">
+                        {{ nav.auth_user_name }}
+                    </a>
+
+                    <form method="POST" action="/logout" class="inline">
+                        <input type="hidden" name="_token" value="{{ nav.csrf_token }}">
+                        <button type="submit" class="px-4 py-2 text-xs uppercase tracking-wider font-semibold rounded-md bg-stone-900 text-white hover:bg-stone-800 transition-colors shadow-xs shrink-0 cursor-pointer">
+                            Log Out
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if nav.auth_user_id.is_some() %}
+        <div class="flex-grow flex relative min-w-0">
+            <div id="sidebar-backdrop" class="fixed inset-0 bg-stone-950/40 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+            <aside id="member-sidebar" class="z-40 bg-white/95 backdrop-blur-md border-r border-stone-200/80 flex flex-col justify-between overflow-y-auto shrink-0 shadow-sm lg:shadow-none">
+                <div class="p-3 space-y-4">
+                    <div class="sidebar-user-card p-3 rounded-xl bg-stone-50 border border-stone-200/70 transition-all">
+                        <div class="flex items-center gap-3 sidebar-item-inner">
+                            <div class="w-10 h-10 rounded-full bg-stone-900 text-amber-100 flex items-center justify-center font-serif-editorial text-base font-bold shrink-0 shadow-2xs">
+                                {{ nav.auth_initial }}
+                            </div>
+                            <div class="sidebar-text-expandable min-w-0 flex-1 overflow-hidden">
+                                <h2 class="text-xs font-bold text-stone-900 truncate">{{ nav.auth_user_name }}</h2>
+                                <p class="text-[11px] text-stone-500 truncate font-mono">{{ nav.auth_user_email }}</p>
+                                <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider {% if nav.auth_is_admin %}bg-amber-100 text-amber-800 border border-amber-200{% else %}bg-emerald-100 text-emerald-800 border border-emerald-200{% endif %}">
+                                    {% if nav.auth_is_admin %}Administrator{% else %}Verified Member{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="sidebar-text-expandable px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-stone-400">Dashboard Menu</div>
+                        <a href="/dashboard" class="sidebar-item-inner flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs tracking-wide transition-colors {% if nav.active_nav == "bookmarks" %}bg-stone-900 text-white font-semibold shadow-xs{% else %}text-stone-700 hover:bg-stone-100 hover:text-stone-950 font-medium{% endif %}">
+                            <svg class="w-4 h-4 shrink-0 {% if nav.active_nav == "bookmarks" %}text-amber-300{% else %}text-stone-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+                            <span class="sidebar-text-expandable flex-1 truncate">Bookmarked Products</span>
+                            <span class="sidebar-text-expandable px-1.5 py-0.5 rounded text-[10px] font-mono font-bold {% if nav.active_nav == "bookmarks" %}bg-stone-800 text-amber-300{% else %}bg-stone-200/70 text-stone-700{% endif %}">{{ nav.auth_bookmark_count }}</span>
+                        </a>
+                        <a href="/dashboard?tab=showroom" class="sidebar-item-inner flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs transition-colors {% if nav.active_nav == "showroom" %}bg-stone-900 text-white font-semibold shadow-xs{% else %}text-stone-700 hover:bg-stone-100 hover:text-stone-950 font-medium{% endif %}">
+                            <svg class="w-4 h-4 shrink-0 {% if nav.active_nav == "showroom" %}text-amber-300{% else %}text-stone-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                            <span class="sidebar-text-expandable flex-1 truncate">Explore Showroom</span>
+                        </a>
+                        <a href="/dashboard?tab=guides" class="sidebar-item-inner flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs transition-colors {% if nav.active_nav == "guides" %}bg-stone-900 text-white font-semibold shadow-xs{% else %}text-stone-700 hover:bg-stone-100 hover:text-stone-950 font-medium{% endif %}">
+                            <svg class="w-4 h-4 shrink-0 {% if nav.active_nav == "guides" %}text-amber-300{% else %}text-stone-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                            <span class="sidebar-text-expandable flex-1 truncate">Buying Guides</span>
+                        </a>
+                        <a href="/dashboard?tab=stories" class="sidebar-item-inner flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs transition-colors {% if nav.active_nav == "stories" %}bg-stone-900 text-white font-semibold shadow-xs{% else %}text-stone-700 hover:bg-stone-100 hover:text-stone-950 font-medium{% endif %}">
+                            <svg class="w-4 h-4 shrink-0 {% if nav.active_nav == "stories" %}text-amber-300{% else %}text-stone-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                            <span class="sidebar-text-expandable flex-1 truncate">Consumer Stories</span>
+                        </a>
+                        {% if nav.auth_is_admin %}
+                            <div class="pt-2 border-t border-stone-200/80">
+                                <a href="/admin" class="sidebar-item-inner flex items-center gap-3 px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition-colors border border-amber-200">
+                                    <span class="sidebar-text-expandable flex-1 truncate">Admin Panel</span>
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="p-3 border-t border-stone-200/80 hidden lg:block">
+                    <button type="button" id="sidebar-rail-btn" class="sidebar-item-inner w-full flex items-center justify-center gap-2 p-2 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors text-xs font-medium cursor-pointer">
+                        <svg id="sidebar-rail-icon" class="w-4 h-4 shrink-0 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" /></svg>
+                        <span class="sidebar-text-expandable truncate">Collapse Menu</span>
+                    </button>
+                </div>
+            </aside>
+            <main class="flex-1 min-w-0 transition-all duration-300 flex flex-col">
+    {% else %}
+        <main class="flex-grow">
+    {% endif %}
+            {% if let Some(msg) = nav.flash_status %}
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 w-full">
+                    <div class="p-4 bg-emerald-50 border border-emerald-200/90 text-emerald-900 rounded-xl text-xs font-medium flex items-center justify-between shadow-2xs">
+                        <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>{{ msg }}</span>
+                        {% if nav.auth_user_id.is_some() %}
+                            <a href="/dashboard" class="underline font-semibold hover:text-emerald-950 ml-4 shrink-0">Open Bookmarks Dashboard &rarr;</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+            {% if let Some(err) = nav.flash_error %}
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 w-full">
+                    <div class="p-4 bg-rose-50 border border-rose-200 text-rose-900 rounded-xl text-xs font-medium shadow-2xs">{{ err }}</div>
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    {% if nav.auth_user_id.is_some() %}
+        </div>
+    {% endif %}
+
+    <footer class="bg-[#121316] text-stone-400 border-t border-stone-800 pt-16 pb-12 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-16">
+                <div class="space-y-3">
+                    <span class="font-serif-editorial text-2xl font-bold tracking-tight text-white block">
+                        Read<span class="text-[#e94000]">2</span>Buy<span class="text-stone-500 font-sans text-lg font-normal">.com</span>
+                    </span>
+                    <p class="text-stone-200 text-sm italic font-serif-editorial leading-relaxed">&ldquo;Informed Choices for Every Purchase.&rdquo;</p>
+                    <p class="text-stone-400 text-xs leading-relaxed">Independent research-backed product curation and buying guides.</p>
+                </div>
+
+                <div>
+                    <ul class="space-y-3 text-xs sm:text-sm">
+                        <li><a href="/guides" class="hover:text-white transition-colors">Practical Buying Guides</a></li>
+                        <li><a href="/stories" class="hover:text-white transition-colors">Consumer Stories</a></li>
+                        <li><a href="/curation-standards" class="hover:text-white transition-colors">Curation Standards</a></li>
+                        <li><a href="/faq" class="hover:text-white transition-colors">Frequently Asked Questions (FAQ)</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <ul class="space-y-3 text-xs sm:text-sm">
+                        <li><a href="/about-us" class="hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="/editorial-policy" class="hover:text-white transition-colors">Editorial Policy</a></li>
+                        <li><a href="/affiliate-disclosure" class="hover:text-white transition-colors">Affiliate Disclosure &amp; Transparency</a></li>
+                        <li><a href="/contact" class="hover:text-white transition-colors">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <ul class="space-y-3 text-xs sm:text-sm">
+                        <li><a href="/disclaimer" class="hover:text-white transition-colors">Legal Disclaimer</a></li>
+                        <li><a href="/privacy-policy" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="/terms" class="hover:text-white transition-colors">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 border-t border-stone-800/80 flex items-center justify-between text-xs text-stone-500">
+                <p>&copy; {{ nav.current_year }} Read2Buy.com. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    {% if !nav.custom_body.is_empty() %}
+    {{ nav.custom_body|safe }}
+    {% endif %}
+
+    {% if nav.auth_user_id.is_some() %}
+    <script>
+    (function() {
+        const toggleBtn = document.getElementById('sidebar-toggle-btn');
+        const railBtn = document.getElementById('sidebar-rail-btn');
+        const sidebar = document.getElementById('member-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (!sidebar) return;
+        function toggleSidebar() {
+            if (window.innerWidth >= 1024) {
+                const isC = document.documentElement.classList.contains('sidebar-collapsed');
+                document.documentElement.classList.toggle('sidebar-collapsed', !isC);
+                localStorage.setItem('member_sidebar_collapsed', (!isC).toString());
+            } else {
+                const isOpen = sidebar.classList.contains('sidebar-mobile-open');
+                sidebar.classList.toggle('sidebar-mobile-open', !isOpen);
+                if (backdrop) backdrop.classList.toggle('hidden', isOpen);
+            }
+        }
+        if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
+        if (railBtn) railBtn.addEventListener('click', toggleSidebar);
+        if (backdrop) backdrop.addEventListener('click', function() {
+            sidebar.classList.remove('sidebar-mobile-open');
+            backdrop.classList.add('hidden');
+        });
+    })();
+    </script>
+    {% endif %}
+</body>
+</html>

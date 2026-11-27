@@ -1,0 +1,25 @@
+[package]
+name = "core-auth"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+core-config = { path = "../core-config" }
+axum.workspace = true
+axum-extra.workspace = true
+sea-orm.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+time.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+moka.workspace = true
+argon2.workspace = true
+bcrypt.workspace = true
+rand.workspace = true
+sha2.workspace = true
+sha1.workspace = true
+hex.workspace = true
+subtle.workspace = true
+reqwest.workspace = true
