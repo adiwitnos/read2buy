@@ -25,9 +25,9 @@ checksum = "250f629c0161ad8107cf89319e990051fae62832fd343083bea452d93e2205fd"
 
 [[package]]
 name = "allocator-api2"
-version = "0.2.21"
+version = "0.2.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
+checksum = "57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014"
 
 [[package]]
 name = "android_system_properties"
@@ -58,9 +58,9 @@ dependencies = [
 
 [[package]]
 name = "arrayvec"
-version = "0.7.8"
+version = "0.7.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
+checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
 name = "askama"
@@ -425,9 +425,9 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "cc"
-version = "1.11.3"
+version = "1.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02f0e023adb368345ce0ca6cdfc0f24a06554468d0e8503e14a0841de79bfa69"
+checksum = "95e45cf2980b2d467be49a9ed942c9179b701063a7ca3d037de7ee9bd67f8d66"
 dependencies = [
  "find-msvc-tools",
  "shlex",
@@ -517,18 +517,21 @@ dependencies = [
 [[package]]
 name = "core-admin"
 version = "0.1.0"
+source = "git+https://github.com/adiwitnos/sumopod-core.git?tag=v0.1.0#24c63dac1319112c060c5337ecacffec74f4a8f9"
 dependencies = [
  "askama",
  "askama_axum",
+ "http",
  "serde_json",
+ "subtle",
 ]
 
 [[package]]
 name = "core-auth"
 version = "0.1.0"
+source = "git+https://github.com/adiwitnos/sumopod-core.git?tag=v0.1.0#24c63dac1319112c060c5337ecacffec74f4a8f9"
 dependencies = [
  "argon2",
- "axum",
  "axum-extra",
  "bcrypt",
  "chrono",
@@ -551,6 +554,7 @@ dependencies = [
 [[package]]
 name = "core-config"
 version = "0.1.0"
+source = "git+https://github.com/adiwitnos/sumopod-core.git?tag=v0.1.0#24c63dac1319112c060c5337ecacffec74f4a8f9"
 dependencies = [
  "dotenvy",
  "thiserror",
@@ -565,18 +569,19 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 [[package]]
 name = "core-mail"
 version = "0.1.0"
+source = "git+https://github.com/adiwitnos/sumopod-core.git?tag=v0.1.0#24c63dac1319112c060c5337ecacffec74f4a8f9"
 dependencies = [
  "async-trait",
  "core-config",
  "lettre",
  "thiserror",
- "tokio",
  "tracing",
 ]
 
 [[package]]
 name = "core-web"
 version = "0.1.0"
+source = "git+https://github.com/adiwitnos/sumopod-core.git?tag=v0.1.0#24c63dac1319112c060c5337ecacffec74f4a8f9"
 dependencies = [
  "axum",
  "http",
@@ -844,9 +849,9 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
 name = "find-msvc-tools"
-version = "0.1.15"
+version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
+checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
 
 [[package]]
 name = "flate2"
@@ -1368,9 +1373,9 @@ dependencies = [
 
 [[package]]
 name = "ipnet"
-version = "2.12.2"
+version = "2.12.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0"
+checksum = "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"
 
 [[package]]
 name = "itoa"

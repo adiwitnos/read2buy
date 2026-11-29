@@ -5,7 +5,7 @@ version.workspace = true
 
 [workspace]
 resolver = "2"
-members = [".", "crates/*"]
+members = ["."]
 
 [workspace.package]
 edition = "2024"
@@ -25,21 +25,15 @@ chrono = { version = "0.4", features = ["serde"] }
 dotenvy = "0.15"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-moka = { version = "0.12", features = ["future", "sync"] }
 askama = "0.12"
 askama_axum = "0.4"
-thiserror = "2"
 anyhow = "1"
 http = "1"
-argon2 = "0.5"
 bcrypt = "0.17"
 rand = "0.8"
 sha2 = "0.10"
-sha1 = "0.10"
 hex = "0.4"
 subtle = "2"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
-lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls-tls", "smtp-transport", "builder"] }
 [profile.release]
 opt-level = 3
 lto = "thin"
@@ -47,11 +41,11 @@ codegen-units = 1
 strip = true
 
 [dependencies]
-core-config = { path = "crates/core-config" }
-core-web = { path = "crates/core-web" }
-core-auth = { path = "crates/core-auth" }
-core-mail = { path = "crates/core-mail" }
-core-admin = { path = "crates/core-admin" }
+core-config = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.1.0" }
+core-web = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.1.0" }
+core-auth = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.1.0" }
+core-mail = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.1.0" }
+core-admin = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.1.0" }
 dotenvy.workspace = true
 
 axum.workspace = true
