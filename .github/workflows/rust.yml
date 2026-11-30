@@ -1,0 +1,29 @@
+name: Rust build and controlled VPS deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Back up database and deploy the built release to VPS
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    uses: adiwitnos/sumopod-core/.github/workflows/rust-site.yml@ci-v1.0.0
+    with:
+      site: read2buy
+      deploy: ${{ inputs.deploy == true }}
+    secrets:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_PORT: ${{ secrets.VPS_PORT }}
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+      VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
