@@ -67,7 +67,6 @@ jobs:
         with:
           name: rust-read2buy-${{ github.sha }}
           path: dist
-      - uses: actions/checkout@v4
       - name: Configure pinned VPS SSH identity
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -100,8 +99,6 @@ jobs:
           if [ -z "$port" ]; then port=22; fi
           digest="$(sha256sum dist/read2buy | cut -d ' ' -f1)"
           remote_artifact="/tmp/sumo-read2buy-$digest.new"
-          remote_script="/tmp/sumo-read2buy-$digest.py"
           remote="$VPS_USER@$VPS_HOST"
-          scp -o StrictHostKeyChecking=yes -i "$HOME/.ssh/site_key" -P "$port" dist/read2buy "$remote:$remote_artifact"
-          scp -o StrictHostKeyChecking=yes -i "$HOME/.ssh/site_key" -P "$port" scripts/ci_deploy_site.py "$remote:$remote_script"
-          ssh -o StrictHostKeyChecking=yes -i "$HOME/.ssh/site_key" -p "$port" "$remote" "sudo python3 '$remote_script' read2buy '$remote_artifact' '$digest'"
+          scp -O -o StrictHostKeyChecking=yes -i "$HOME/.ssh/site_key" -P "$port" dist/read2buy "$remote:$remote_artifact"
+          ssh -o StrictHostKeyChecking=yes -i "$HOME/.ssh/site_key" -p "$port" "$remote" "sudo /usr/local/sbin/sumopod-ci-deploy-site.py read2buy '$remote_artifact' '$digest'"
