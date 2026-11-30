@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kode pemulihan 2FA - Virtaska</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;background:#020617;color:#f1f5f9;font:16px system-ui,sans-serif}main{width:100%;max-width:36rem;background:#0f172a;border:1px solid #334155;border-radius:1rem;padding:2rem;box-shadow:0 20px 40px #0005}h1{font-size:1.4rem}p{color:#cbd5e1;line-height:1.5}form{display:grid;gap:1rem}label{display:block}input{display:block;width:100%;margin-top:.4rem;padding:.7rem;background:#1e293b;border:1px solid #475569;border-radius:.4rem;color:white}input[type=hidden]{display:none}button,a{display:inline-block;padding:.75rem 1rem;border:0;border-radius:.4rem;background:#0891b2;color:white;text-decoration:none;font-weight:600;cursor:pointer}a{margin-top:1rem}img{max-width:100%;background:white;padding:.5rem;border-radius:.5rem}ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding:0;list-style:none}li{padding:.5rem;background:#1e293b;border-radius:.4rem;font:monospace;overflow-wrap:anywhere}
+</style></head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
+<main class="w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-800 p-8 shadow-2xl">
+<h1 class="text-xl font-bold mb-3">2FA aktif</h1>
+<p class="text-sm text-slate-300 mb-5">Simpan kode pemulihan ini di tempat aman. Setiap kode hanya berlaku sekali dan daftar ini tidak akan ditampilkan lagi.</p>
+<ul class="grid grid-cols-2 gap-2 mb-6">{% for code in codes %}<li class="font-mono rounded bg-slate-800 p-2">{{ code }}</li>{% endfor %}</ul>
+<a href="/admin" class="inline-block rounded bg-emerald-600 px-5 py-3 font-semibold">Selesai</a>
+</main></body></html>

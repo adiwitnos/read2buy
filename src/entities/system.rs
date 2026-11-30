@@ -6,13 +6,17 @@ pub mod user {
     #[sea_orm(table_name = "users")]
     pub struct Model {
         #[sea_orm(primary_key)]
-        pub id: u64,
+        pub id: i64,
         pub name: String,
         pub email: String,
         pub role: String,
         pub email_verified_at: Option<DateTime<Utc>>,
         pub password: String,
         pub remember_token: Option<String>,
+        pub totp_secret: Option<String>,
+        pub totp_enabled: bool,
+        pub totp_recovery_codes: Option<String>,
+        pub totp_last_step: Option<i64>,
         pub created_at: Option<DateTime<Utc>>,
         pub updated_at: Option<DateTime<Utc>>,
     }
@@ -56,9 +60,9 @@ pub mod product_bookmark {
     #[sea_orm(table_name = "product_bookmarks")]
     pub struct Model {
         #[sea_orm(primary_key)]
-        pub id: u64,
-        pub user_id: u64,
-        pub product_id: u64,
+        pub id: i64,
+        pub user_id: i64,
+        pub product_id: i64,
         pub notes: Option<String>,
         pub created_at: Option<DateTime<Utc>>,
         pub updated_at: Option<DateTime<Utc>>,
@@ -78,7 +82,7 @@ pub mod site_setting {
     #[sea_orm(table_name = "site_settings")]
     pub struct Model {
         #[sea_orm(primary_key)]
-        pub id: u64,
+        pub id: i64,
         pub key: String,
         pub group: String,
         pub value: Option<String>,

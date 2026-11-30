@@ -544,7 +544,7 @@ pub async fn affiliate_redirect(
     State(state): State<AppState>,
     jar: CookieJar,
     headers: HeaderMap,
-    Path(offer_id): Path<u64>,
+    Path(offer_id): Path<i64>,
 ) -> Result<Response, AppError> {
     let (mut session, _, _, _) = load_session_and_user(&state, &jar).await?;
     let (ip, ua) = client_ip_ua(&headers);

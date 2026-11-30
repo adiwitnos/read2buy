@@ -41,11 +41,11 @@ codegen-units = 1
 strip = true
 
 [dependencies]
-core-config = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.1.0" }
-core-web = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.1.0" }
-core-auth = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.1.0" }
-core-mail = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.1.0" }
-core-admin = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.1.0" }
+core-config = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.3.0" }
+core-web = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.3.0" }
+core-auth = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.3.0" }
+core-mail = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.3.0" }
+core-admin = { git = "https://github.com/adiwitnos/sumopod-core.git", tag = "v0.3.0" }
 dotenvy.workspace = true
 
 axum.workspace = true

@@ -44,12 +44,16 @@ async fn require_admin(
     if !u.is_admin() {
         return Err(AppError::forbidden("Administrator access required."));
     }
+    if state.config.mfa_required_for_admin && !u.totp_enabled {
+        return Ok(Err(redirect_to(state, &session, StatusCode::FOUND, "/admin/2fa")));
+    }
     Ok(Ok((session, u)))
 }
 
 fn admin_nav(active: &str) -> Vec<AdminNavItem> {
     vec![
         AdminNavItem { group: "Utama".into(), label: "Dashboard".into(), href: "/admin".into(), active: active == "dashboard", badge: None },
+        AdminNavItem { group: "Akun".into(), label: "Keamanan 2FA".into(), href: "/admin/2fa".into(), active: active == "2fa", badge: None },
         AdminNavItem { group: "Kurasi & Produk".into(), label: "Products".into(), href: "/admin/products".into(), active: active == "products", badge: None },
         AdminNavItem { group: "Kurasi & Produk".into(), label: "Categories".into(), href: "/admin/categories".into(), active: active == "categories", badge: None },
         AdminNavItem { group: "Kurasi & Produk".into(), label: "Contents".into(), href: "/admin/contents".into(), active: active == "contents", badge: None },
@@ -173,7 +177,7 @@ pub async fn admin_product_create(State(state): State<AppState>, jar: CookieJar)
 #[derive(Deserialize)]
 pub struct ProductPayload {
     pub _token: Option<String>,
-    pub category_id: u64,
+    pub category_id: i64,
     pub name: String,
     pub slug: String,
     pub brand: Option<String>,
@@ -198,7 +202,7 @@ pub async fn admin_product_store(State(state): State<AppState>, jar: CookieJar, 
     Ok(flash_admin_redirect(&state, &mut session, "/admin/products", "Produk berhasil ditambahkan.").await)
 }
 
-pub async fn admin_product_edit(State(state): State<AppState>, jar: CookieJar, Path(id): Path<u64>) -> Result<Response, AppError> {
+pub async fn admin_product_edit(State(state): State<AppState>, jar: CookieJar, Path(id): Path<i64>) -> Result<Response, AppError> {
     let (mut session, admin) = match require_admin(&state, &jar).await? { Ok(v) => v, Err(r) => return Ok(r) };
     let Some(item) = product::Entity::find_by_id(id).one(&state.db).await.map_err(|e| AppError::internal(e.to_string()))? else { return Err(AppError::not_found("Product not found.")); };
     let form_html = render_form(&AdminFormTemplate {
@@ -208,7 +212,7 @@ pub async fn admin_product_edit(State(state): State<AppState>, jar: CookieJar, P
     render_admin_page(&state, &mut session, &admin, "products", "Edit Produk", &item.name, vec![], None, form_html).await
 }
 
-pub async fn admin_product_update(State(state): State<AppState>, jar: CookieJar, Path(id): Path<u64>, Form(form): Form<ProductPayload>) -> Result<Response, AppError> {
+pub async fn admin_product_update(State(state): State<AppState>, jar: CookieJar, Path(id): Path<i64>, Form(form): Form<ProductPayload>) -> Result<Response, AppError> {
     let (mut session, _) = match require_admin(&state, &jar).await? { Ok(v) => v, Err(r) => return Ok(r) };
     if !session.verify_csrf(form._token.as_deref().unwrap_or("")) { return Err(AppError::forbidden("CSRF token mismatch.")); }
     let Some(item) = product::Entity::find_by_id(id).one(&state.db).await.map_err(|e| AppError::internal(e.to_string()))? else { return Err(AppError::not_found("Product not found.")); };
@@ -232,7 +236,7 @@ pub async fn admin_product_update(State(state): State<AppState>, jar: CookieJar,
 #[derive(Deserialize)]
 pub struct CsrfForm { pub _token: Option<String> }
 
-pub async fn admin_product_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<u64>, Form(form): Form<CsrfForm>) -> Result<Response, AppError> {
+pub async fn admin_product_delete(State(state): State<AppState>, jar: CookieJar, Path(id): Path<i64>, Form(form): Form<CsrfForm>) -> Result<Response, AppError> {
     let (mut session, _) = match require_admin(&state, &jar).await? { Ok(v) => v, Err(r) => return Ok(r) };
     if !session.verify_csrf(form._token.as_deref().unwrap_or("")) { return Err(AppError::forbidden("CSRF token mismatch.")); }
     let _ = product::Entity::delete_by_id(id).exec(&state.db).await;
@@ -269,7 +273,7 @@ pub async fn admin_contents_list(State(state): State<AppState>, jar: CookieJar) 
 
 pub async fn admin_scores_list(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
     let (mut session, admin) = match require_admin(&state, &jar).await? { Ok(v) => v, Err(r) => return Ok(r) };
-    let pmap: HashMap<u64, String> = product::Entity::find().all(&state.db).await.unwrap_or_default().into_iter().map(|p| (p.id, p.name)).collect();
+    let pmap: HashMap<i64, String> = product::Entity::find().all(&state.db).await.unwrap_or_default().into_iter().map(|p| (p.id, p.name)).collect();
     let rows = curation_score::Entity::find().all(&state.db).await.unwrap_or_default().into_iter().map(|s| AdminRow {
         cells: vec![s.id.to_string(), pmap.get(&s.product_id).cloned().unwrap_or_default(), s.overall_score.to_string(), s.evaluation_method],
         links: vec![], actions: vec![],
@@ -284,7 +288,7 @@ pub async fn admin_scores_list(State(state): State<AppState>, jar: CookieJar) ->
 
 pub async fn admin_notes_list(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
     let (mut session, admin) = match require_admin(&state, &jar).await? { Ok(v) => v, Err(r) => return Ok(r) };
-    let pmap: HashMap<u64, String> = product::Entity::find().all(&state.db).await.unwrap_or_default().into_iter().map(|p| (p.id, p.name)).collect();
+    let pmap: HashMap<i64, String> = product::Entity::find().all(&state.db).await.unwrap_or_default().into_iter().map(|p| (p.id, p.name)).collect();
     let rows = research_note::Entity::find().all(&state.db).await.unwrap_or_default().into_iter().map(|n| AdminRow {
         cells: vec![n.id.to_string(), pmap.get(&n.product_id).cloned().unwrap_or_default(), n.method, n.evidence_strength],
         links: vec![], actions: vec![],
@@ -299,7 +303,7 @@ pub async fn admin_notes_list(State(state): State<AppState>, jar: CookieJar) -> 
 
 pub async fn admin_offers_list(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
     let (mut session, admin) = match require_admin(&state, &jar).await? { Ok(v) => v, Err(r) => return Ok(r) };
-    let pmap: HashMap<u64, String> = product::Entity::find().all(&state.db).await.unwrap_or_default().into_iter().map(|p| (p.id, p.name)).collect();
+    let pmap: HashMap<i64, String> = product::Entity::find().all(&state.db).await.unwrap_or_default().into_iter().map(|p| (p.id, p.name)).collect();
     let rows = affiliate_offer::Entity::find().all(&state.db).await.unwrap_or_default().into_iter().map(|o| AdminRow {
         cells: vec![o.id.to_string(), pmap.get(&o.product_id).cloned().unwrap_or_default(), o.seller_name.unwrap_or_default(), o.price.map(|d| d.to_string()).unwrap_or_else(|| "-".into()), if o.is_active { "Active" } else { "Inactive" }.into()],
         links: vec![], actions: vec![],

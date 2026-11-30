@@ -1,5 +1,6 @@
 pub mod admin;
 pub mod auth;
+pub mod mfa;
 pub mod portal;
 pub mod public;
 
@@ -39,7 +40,7 @@ pub struct NavCtx {
     pub turnstile_site_key: String,
     pub csrf_token: String,
     pub search_query: String,
-    pub auth_user_id: Option<u64>,
+    pub auth_user_id: Option<i64>,
     pub auth_user_name: String,
     pub auth_user_email: String,
     pub auth_initial: String,
@@ -120,7 +121,9 @@ pub async fn load_session_and_user(
         .await
         .map_err(|e| AppError::internal(format!("session load: {e}")))?;
 
-    let (u, bm_cnt) = if let Some(uid) = session.user_id {
+    let (u, bm_cnt) = if session.is_authenticated() {
+        let uid = session.user_id.expect("authenticated session has user id");
+        let uid = i64::try_from(uid).map_err(|_| AppError::internal("invalid session user id"))?;
         let usr = user::Entity::find_by_id(uid)
             .one(&state.db)
             .await

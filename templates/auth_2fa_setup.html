@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keamanan 2FA - Virtaska</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;background:#020617;color:#f1f5f9;font:16px system-ui,sans-serif}main{width:100%;max-width:36rem;background:#0f172a;border:1px solid #334155;border-radius:1rem;padding:2rem;box-shadow:0 20px 40px #0005}h1{font-size:1.4rem}p{color:#cbd5e1;line-height:1.5}form{display:grid;gap:1rem}label{display:block}input{display:block;width:100%;margin-top:.4rem;padding:.7rem;background:#1e293b;border:1px solid #475569;border-radius:.4rem;color:white}input[type=hidden]{display:none}button,a{display:inline-block;padding:.75rem 1rem;border:0;border-radius:.4rem;background:#0891b2;color:white;text-decoration:none;font-weight:600;cursor:pointer}a{margin-top:1rem}img{max-width:100%;background:white;padding:.5rem;border-radius:.5rem}ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding:0;list-style:none}li{padding:.5rem;background:#1e293b;border-radius:.4rem;font:monospace;overflow-wrap:anywhere}
+</style></head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
+<main class="w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-800 p-8 shadow-2xl">
+<h1 class="text-xl font-bold mb-2">Keamanan akun admin</h1>
+{% if let Some(error) = flash_error %}<p role="alert" class="mb-4 rounded bg-rose-950 p-3 text-rose-200">{{ error }}</p>{% endif %}
+{% if enabled %}
+<p class="text-sm text-emerald-300 mb-4">Autentikasi dua langkah aktif. Sisa kode pemulihan: {{ recovery_count }}.</p>
+{% if !required %}
+<form method="post" action="/admin/2fa/disable" class="space-y-4">
+<input type="hidden" name="_token" value="{{ csrf_token }}">
+<label class="block text-sm">Kata sandi saat ini<input type="password" name="current_password" required class="mt-2 w-full rounded bg-slate-800 border border-slate-700 p-3"></label>
+<label class="block text-sm">Kode authenticator atau kode pemulihan<input name="code" required class="mt-2 w-full rounded bg-slate-800 border border-slate-700 p-3"></label>
+<button class="rounded bg-rose-700 px-5 py-3 font-semibold">Nonaktifkan 2FA</button>
+</form>
+{% endif %}
+{% else %}
+<p class="text-sm text-slate-400 mb-4">Pindai QR dengan aplikasi authenticator, lalu konfirmasi memakai kata sandi dan kode enam digit.</p>
+{% if let Some(qr) = qr_base64_png %}<img src="data:image/png;base64,{{ qr }}" width="200" height="200" alt="Kode QR untuk authenticator" class="bg-white p-2 rounded mb-4">{% endif %}
+{% if let Some(secret) = secret_base32 %}<p class="text-xs text-slate-400 mb-4">Kunci manual: <code class="text-slate-100">{{ secret }}</code></p>{% endif %}
+<form method="post" action="/admin/2fa" class="space-y-4">
+<input type="hidden" name="_token" value="{{ csrf_token }}">
+{% if let Some(token) = setup_token %}<input type="hidden" name="setup_token" value="{{ token }}">{% endif %}
+<label class="block text-sm">Kata sandi saat ini<input type="password" name="current_password" required class="mt-2 w-full rounded bg-slate-800 border border-slate-700 p-3"></label>
+<label class="block text-sm">Kode enam digit<input name="code" inputmode="numeric" autocomplete="one-time-code" required class="mt-2 w-full rounded bg-slate-800 border border-slate-700 p-3"></label>
+<button class="rounded bg-emerald-600 px-5 py-3 font-semibold">Aktifkan 2FA</button>
+</form>
+{% endif %}
+<a href="/admin" class="inline-block mt-6 text-sm text-cyan-300">Kembali ke admin</a>
+</main></body></html>

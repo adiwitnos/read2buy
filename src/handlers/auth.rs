@@ -164,13 +164,26 @@ pub async fn post_login(
     }
 
     let remember = matches!(form.remember.as_deref(), Some("1") | Some("on") | Some("true"));
-    let new_sess = state
-        .sessions
-        .login_regenerate(&session, u.id, remember, !u.is_admin(), ip.as_deref(), ua.as_deref())
-        .await
-        .map_err(|e| AppError::internal(e.to_string()))?;
-
-    Ok(redirect_to(&state, &new_sess, StatusCode::FOUND, "/"))
+    let uid = u64::try_from(u.id).map_err(|_| AppError::internal("invalid user id"))?;
+    let new_sess = if u.is_admin() && u.totp_enabled {
+        state.sessions.login_regenerate_pending_totp(
+            &session, uid, remember, ip.as_deref(), ua.as_deref()
+        ).await
+    } else {
+        state.sessions.login_regenerate(
+            &session, uid, remember, !u.is_admin(), ip.as_deref(), ua.as_deref()
+        ).await
+    }.map_err(|e| AppError::internal(e.to_string()))?;
+    let target = if u.is_admin() && u.totp_enabled {
+        "/login/2fa"
+    } else if u.is_admin() && state.config.mfa_required_for_admin {
+        "/admin/2fa"
+    } else if u.is_admin() {
+        "/admin"
+    } else {
+        "/"
+    };
+    Ok(redirect_to(&state, &new_sess, StatusCode::FOUND, target))
 }
 
 pub async fn get_register(State(state): State<AppState>, jar: CookieJar) -> Result<Response, AppError> {
@@ -235,7 +248,7 @@ pub async fn post_register(
 
     let new_sess = state
         .sessions
-        .login_regenerate(&session, created.id, false, true, ip.as_deref(), ua.as_deref())
+        .login_regenerate(&session, u64::try_from(created.id).map_err(|_| AppError::internal("invalid user id"))?, false, true, ip.as_deref(), ua.as_deref())
         .await
         .map_err(|e| AppError::internal(e.to_string()))?;
 

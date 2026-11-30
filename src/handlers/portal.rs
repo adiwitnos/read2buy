@@ -67,7 +67,7 @@ pub async fn dashboard(
         .await
         .map_err(|e| AppError::internal(format!("dashboard store: {e}")))?;
 
-    let prod_map: HashMap<u64, ProductVm> = store.products.iter().cloned().map(|p| (p.id, p)).collect();
+    let prod_map: HashMap<i64, ProductVm> = store.products.iter().cloned().map(|p| (p.id, p)).collect();
     let bm_rows = product_bookmark::Entity::find()
         .filter(product_bookmark::Column::UserId.eq(u.id))
         .order_by_desc(product_bookmark::Column::CreatedAt)
@@ -134,7 +134,7 @@ pub async fn bookmark_toggle(
     State(state): State<AppState>,
     jar: CookieJar,
     headers: HeaderMap,
-    Path(id): Path<u64>,
+    Path(id): Path<i64>,
     Form(form): Form<BookmarkForm>,
 ) -> Result<Response, AppError> {
     if form
@@ -197,7 +197,7 @@ pub async fn bookmark_toggle(
 pub async fn bookmark_destroy(
     State(state): State<AppState>,
     jar: CookieJar,
-    Path(bookmark_id): Path<u64>,
+    Path(bookmark_id): Path<i64>,
     Form(form): Form<BookmarkForm>,
 ) -> Result<Response, AppError> {
     delete_bookmark_inner(&state, &jar, bookmark_id, form).await
@@ -206,7 +206,7 @@ pub async fn bookmark_destroy(
 async fn delete_bookmark_inner(
     state: &AppState,
     jar: &CookieJar,
-    bookmark_id: u64,
+    bookmark_id: i64,
     form: BookmarkForm,
 ) -> Result<Response, AppError> {
     let (mut session, user_opt, _, _) = load_session_and_user(state, jar).await?;

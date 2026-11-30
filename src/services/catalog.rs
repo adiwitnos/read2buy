@@ -16,7 +16,7 @@ pub struct SourceRef {
 
 #[derive(Clone, Debug)]
 pub struct CategoryVm {
-    pub id: u64,
+    pub id: i64,
     pub name: String,
     pub slug: String,
     pub description: Option<String>,
@@ -26,7 +26,7 @@ pub struct CategoryVm {
 
 #[derive(Clone, Debug)]
 pub struct CollectionVm {
-    pub id: u64,
+    pub id: i64,
     pub name: String,
     pub slug: String,
     pub tagline: Option<String>,
@@ -38,7 +38,7 @@ pub struct CollectionVm {
 
 #[derive(Clone, Debug)]
 pub struct OfferVm {
-    pub id: u64,
+    pub id: i64,
     pub platform_value: String,
     pub platform_label: String,
     pub seller_name: String,
@@ -93,7 +93,7 @@ pub struct ProductReviewVm {
     pub content: String,
     pub verdict_summary: Option<String>,
     pub author_name: String,
-    pub reading_time_minutes: u8,
+    pub reading_time_minutes: i8,
 }
 
 #[derive(Clone, Debug)]
@@ -105,11 +105,11 @@ pub struct SpecEntry {
 
 #[derive(Clone, Debug)]
 pub struct ProductVm {
-    pub id: u64,
-    pub category_id: u64,
+    pub id: i64,
+    pub category_id: i64,
     pub category_name: String,
     pub category_slug: String,
-    pub collection_id: Option<u64>,
+    pub collection_id: Option<i64>,
     pub collection_name: Option<String>,
     pub collection_slug: Option<String>,
     pub name: String,
@@ -180,7 +180,7 @@ impl ProductVm {
 
 #[derive(Clone, Debug)]
 pub struct ContentVm {
-    pub id: u64,
+    pub id: i64,
     pub content_type: String,
     pub title: String,
     pub slug: String,
@@ -189,7 +189,7 @@ pub struct ContentVm {
     pub body_html: String,
     pub category_name: Option<String>,
     pub hero_image: Option<String>,
-    pub reading_time_minutes: u16,
+    pub reading_time_minutes: i16,
     pub published_short: String,
     pub published_iso: String,
     pub published_date: String,
@@ -202,7 +202,7 @@ pub struct ContentVm {
 
 #[derive(Clone, Debug)]
 pub struct BookmarkItemVm {
-    pub id: u64,
+    pub id: i64,
     pub notes: Option<String>,
     pub created_short: String,
     pub product: ProductVm,
@@ -498,7 +498,7 @@ pub struct HydratedStore {
 
 pub async fn load_published_products_hydrated(
     db: &DatabaseConnection,
-    viewer_id: Option<u64>,
+    viewer_id: Option<i64>,
 ) -> Result<HydratedStore, DbErr> {
     let now = Utc::now();
     let cats = category::Entity::find()
@@ -536,7 +536,7 @@ pub async fn load_published_products_hydrated(
         .all(db)
         .await?;
 
-    let bookmarked_ids: HashSet<u64> = if let Some(uid) = viewer_id {
+    let bookmarked_ids: HashSet<i64> = if let Some(uid) = viewer_id {
         product_bookmark::Entity::find()
             .filter(product_bookmark::Column::UserId.eq(uid))
             .all(db)
@@ -548,21 +548,21 @@ pub async fn load_published_products_hydrated(
         HashSet::new()
     };
 
-    let cat_map: HashMap<u64, &category::Model> = cats.iter().map(|c| (c.id, c)).collect();
-    let col_map: HashMap<u64, &collection::Model> = cols.iter().map(|c| (c.id, c)).collect();
-    let score_map: HashMap<u64, &curation_score::Model> = scores.iter().map(|s| (s.product_id, s)).collect();
+    let cat_map: HashMap<i64, &category::Model> = cats.iter().map(|c| (c.id, c)).collect();
+    let col_map: HashMap<i64, &collection::Model> = cols.iter().map(|c| (c.id, c)).collect();
+    let score_map: HashMap<i64, &curation_score::Model> = scores.iter().map(|s| (s.product_id, s)).collect();
 
-    let mut note_map: HashMap<u64, &research_note::Model> = HashMap::new();
+    let mut note_map: HashMap<i64, &research_note::Model> = HashMap::new();
     for n in &notes {
         note_map.entry(n.product_id).or_insert(n);
     }
 
-    let mut offer_map: HashMap<u64, Vec<OfferVm>> = HashMap::new();
+    let mut offer_map: HashMap<i64, Vec<OfferVm>> = HashMap::new();
     for o in &offers {
         offer_map.entry(o.product_id).or_default().push(offer_to_vm(o));
     }
 
-    let mut review_map: HashMap<u64, Vec<ProductReviewVm>> = HashMap::new();
+    let mut review_map: HashMap<i64, Vec<ProductReviewVm>> = HashMap::new();
     for r in &reviews {
         review_map.entry(r.product_id).or_default().push(ProductReviewVm {
             title: r.title.clone(),
@@ -574,8 +574,8 @@ pub async fn load_published_products_hydrated(
         });
     }
 
-    let mut cat_counts: HashMap<u64, usize> = HashMap::new();
-    let mut col_counts: HashMap<u64, usize> = HashMap::new();
+    let mut cat_counts: HashMap<i64, usize> = HashMap::new();
+    let mut col_counts: HashMap<i64, usize> = HashMap::new();
     let mut prod_vms = Vec::new();
 
     for p in &prods {
@@ -750,9 +750,9 @@ pub async fn load_contents_by_type(
         .await?;
 
     let cats = category::Entity::find().all(db).await?;
-    let cat_map: HashMap<u64, String> = cats.into_iter().map(|c| (c.id, c.name)).collect();
+    let cat_map: HashMap<i64, String> = cats.into_iter().map(|c| (c.id, c.name)).collect();
 
-    let mut cp_map: HashMap<u64, Vec<content_product::Model>> = HashMap::new();
+    let mut cp_map: HashMap<i64, Vec<content_product::Model>> = HashMap::new();
     if hydrate_products.is_some() {
         let cps = content_product::Entity::find()
             .order_by_asc(content_product::Column::SortOrder)

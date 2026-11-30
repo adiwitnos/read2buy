@@ -6,3 +6,6 @@ __pycache__/
 *.pyc
 *.tar.gz
 .deploy/
+
+/database/*.sqlite*
+/.env.*.bak

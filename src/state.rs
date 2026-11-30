@@ -1,4 +1,4 @@
-use core_auth::{DbSessionManager, RateLimiter, TurnstileVerifier};
+use core_auth::{DbSessionManager, RateLimiter, TurnstileVerifier, TotpSecretCipher};
 use core_config::SiteConfig;
 use core_mail::{Mailer, SmtpMailer};
 use sea_orm::DatabaseConnection;
@@ -70,12 +70,16 @@ pub struct AppState {
     pub sessions: DbSessionManager,
     pub rate_limiter: RateLimiter,
     pub turnstile: TurnstileVerifier,
+    pub mfa_cipher: TotpSecretCipher,
     pub mailer: Arc<dyn Mailer>,
     pub secure_cookie: bool,
 }
 
 impl AppState {
     pub fn build(db: DatabaseConnection, config: SiteConfig, mailer: Option<Arc<dyn Mailer>>) -> anyhow::Result<Self> {
+        let key = env::var("MFA_ENCRYPTION_KEY").or_else(|_| env::var("APP_KEY"))
+            .unwrap_or_else(|_| if config.is_testing() { "read2buy-only-testing-key-material-32-bytes".into() } else { String::new() });
+        let mfa_cipher = TotpSecretCipher::from_key_material(&key)?;
         let secure_cookie = config.is_production();
         let runtime = RuntimeConfig::from_env(&config);
         let sessions = DbSessionManager::new(
@@ -97,6 +101,7 @@ impl AppState {
             sessions,
             rate_limiter,
             turnstile,
+            mfa_cipher,
             mailer,
             secure_cookie,
         })

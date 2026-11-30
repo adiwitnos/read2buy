@@ -9,7 +9,7 @@ use axum::{
     Router,
 };
 use core_web::apply_standard_layers;
-use handlers::{admin, auth, portal, public};
+use handlers::{admin, auth, mfa, portal, public};
 use state::AppState;
 use tower_http::services::{ServeDir, ServeFile};
 
@@ -55,6 +55,9 @@ pub fn build_router(state: AppState) -> Router {
         )
         // Auth Routes
         .route("/login", get(auth::get_login).post(auth::post_login))
+        .route("/login/2fa", get(mfa::get_challenge).post(mfa::post_challenge))
+        .route("/admin/2fa", get(mfa::get_setup).post(mfa::post_setup))
+        .route("/admin/2fa/disable", post(mfa::post_disable))
         .route("/register", get(auth::get_register).post(auth::post_register))
         .route(
             "/forgot-password",

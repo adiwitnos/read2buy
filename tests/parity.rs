@@ -26,18 +26,7 @@ static DB_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'static, ()>) {
     let guard = DB_LOCK.lock().await;
-    let url = std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| {
-        let gw = std::fs::read_to_string("/etc/resolv.conf")
-            .ok()
-            .and_then(|c| {
-                c.lines()
-                    .find(|l| l.starts_with("nameserver "))
-                    .and_then(|l| l.split_whitespace().nth(1))
-                    .map(str::to_string)
-            })
-            .unwrap_or_else(|| "127.0.0.1".to_string());
-        format!("mysql://rust_dev:rust_dev_local_2026@{gw}:3306/read2buy_test")
-    });
+    let url = std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| "mysql://rust_dev:rust_dev_local_2026@127.0.0.1:3306/read2buy_test".to_string());
 
     let db = Database::connect(&url)
         .await
@@ -72,13 +61,17 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
 
     let ddls = [
         "CREATE TABLE `users` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
             `name` varchar(255) NOT NULL,
             `email` varchar(255) NOT NULL,
             `role` varchar(255) NOT NULL DEFAULT 'member',
             `email_verified_at` timestamp NULL DEFAULT NULL,
             `password` varchar(255) NOT NULL,
             `remember_token` varchar(100) DEFAULT NULL,
+            `totp_secret` text DEFAULT NULL,
+            `totp_enabled` tinyint(1) NOT NULL DEFAULT 0,
+            `totp_recovery_codes` text DEFAULT NULL,
+            `totp_last_step` bigint DEFAULT NULL,
             `created_at` timestamp NULL DEFAULT NULL,
             `updated_at` timestamp NULL DEFAULT NULL,
             PRIMARY KEY (`id`),
@@ -102,7 +95,7 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             KEY `sessions_last_activity_index` (`last_activity`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `site_settings` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
             `key` varchar(255) NOT NULL,
             `group` varchar(255) NOT NULL DEFAULT 'general',
             `value` text DEFAULT NULL,
@@ -112,12 +105,12 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             UNIQUE KEY `site_settings_key_unique` (`key`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `categories` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
             `name` varchar(255) NOT NULL,
             `slug` varchar(255) NOT NULL,
             `description` text DEFAULT NULL,
             `icon` varchar(255) DEFAULT NULL,
-            `sort_order` int(10) unsigned NOT NULL DEFAULT 0,
+            `sort_order` int(10) NOT NULL DEFAULT 0,
             `is_active` tinyint(1) NOT NULL DEFAULT 1,
             `created_at` timestamp NULL DEFAULT NULL,
             `updated_at` timestamp NULL DEFAULT NULL,
@@ -125,14 +118,14 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             UNIQUE KEY `categories_slug_unique` (`slug`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `collections` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
             `name` varchar(255) NOT NULL,
             `slug` varchar(255) NOT NULL,
             `tagline` varchar(255) DEFAULT NULL,
             `description` text DEFAULT NULL,
             `curator_statement` text DEFAULT NULL,
             `cover_image` varchar(255) DEFAULT NULL,
-            `sort_order` int(10) unsigned NOT NULL DEFAULT 0,
+            `sort_order` int(10) NOT NULL DEFAULT 0,
             `is_featured` tinyint(1) NOT NULL DEFAULT 0,
             `is_active` tinyint(1) NOT NULL DEFAULT 1,
             `created_at` timestamp NULL DEFAULT NULL,
@@ -141,9 +134,9 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             UNIQUE KEY `collections_slug_unique` (`slug`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `products` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            `category_id` bigint(20) unsigned NOT NULL,
-            `collection_id` bigint(20) unsigned DEFAULT NULL,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
+            `category_id` bigint(20) NOT NULL,
+            `collection_id` bigint(20) DEFAULT NULL,
             `name` varchar(255) NOT NULL,
             `slug` varchar(255) NOT NULL,
             `brand` varchar(255) DEFAULT NULL,
@@ -153,8 +146,8 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             `specifications` longtext DEFAULT NULL,
             `primary_image` varchar(255) DEFAULT NULL,
             `gallery_images` longtext DEFAULT NULL,
-            `estimated_price_min` bigint(20) unsigned DEFAULT NULL,
-            `estimated_price_max` bigint(20) unsigned DEFAULT NULL,
+            `estimated_price_min` bigint(20) DEFAULT NULL,
+            `estimated_price_max` bigint(20) DEFAULT NULL,
             `is_featured` tinyint(1) NOT NULL DEFAULT 0,
             `is_active` tinyint(1) NOT NULL DEFAULT 1,
             `published_at` timestamp NULL DEFAULT NULL,
@@ -165,9 +158,9 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             KEY `idx_products_active_published` (`is_active`, `published_at`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `product_bookmarks` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            `user_id` bigint(20) unsigned NOT NULL,
-            `product_id` bigint(20) unsigned NOT NULL,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
+            `user_id` bigint(20) NOT NULL,
+            `product_id` bigint(20) NOT NULL,
             `notes` text DEFAULT NULL,
             `created_at` timestamp NULL DEFAULT NULL,
             `updated_at` timestamp NULL DEFAULT NULL,
@@ -175,8 +168,8 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             UNIQUE KEY `product_bookmarks_user_product_unique` (`user_id`, `product_id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `curation_scores` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            `product_id` bigint(20) unsigned NOT NULL,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
+            `product_id` bigint(20) NOT NULL,
             `score_purpose` decimal(3,1) NOT NULL DEFAULT 8.0,
             `score_craft` decimal(3,1) NOT NULL DEFAULT 8.0,
             `score_character` decimal(3,1) NOT NULL DEFAULT 8.0,
@@ -198,8 +191,8 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             UNIQUE KEY `curation_scores_product_id_unique` (`product_id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `product_reviews` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            `product_id` bigint(20) unsigned NOT NULL,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
+            `product_id` bigint(20) NOT NULL,
             `title` varchar(255) NOT NULL,
             `slug` varchar(255) NOT NULL,
             `headline` varchar(255) DEFAULT NULL,
@@ -207,7 +200,7 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             `content` longtext NOT NULL,
             `verdict_summary` text DEFAULT NULL,
             `author_name` varchar(255) NOT NULL DEFAULT 'Read2Buy Editorial Team',
-            `reading_time_minutes` tinyint(3) unsigned NOT NULL DEFAULT 5,
+            `reading_time_minutes` tinyint(3) NOT NULL DEFAULT 5,
             `published_at` timestamp NULL DEFAULT NULL,
             `created_at` timestamp NULL DEFAULT NULL,
             `updated_at` timestamp NULL DEFAULT NULL,
@@ -215,7 +208,7 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             UNIQUE KEY `product_reviews_slug_unique` (`slug`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `affiliate_programs` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
             `name` varchar(255) NOT NULL,
             `slug` varchar(255) NOT NULL,
             `network` varchar(255) DEFAULT NULL,
@@ -231,9 +224,9 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             UNIQUE KEY `affiliate_programs_slug_unique` (`slug`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `affiliate_offers` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            `product_id` bigint(20) unsigned NOT NULL,
-            `affiliate_program_id` bigint(20) unsigned DEFAULT NULL,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
+            `product_id` bigint(20) NOT NULL,
+            `affiliate_program_id` bigint(20) DEFAULT NULL,
             `platform` varchar(255) NOT NULL,
             `seller_name` varchar(255) DEFAULT NULL,
             `seller_badge` varchar(255) DEFAULT NULL,
@@ -251,9 +244,9 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             PRIMARY KEY (`id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `outbound_clicks` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            `affiliate_offer_id` bigint(20) unsigned NOT NULL,
-            `product_id` bigint(20) unsigned DEFAULT NULL,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
+            `affiliate_offer_id` bigint(20) NOT NULL,
+            `product_id` bigint(20) DEFAULT NULL,
             `platform` varchar(255) NOT NULL,
             `ip_address` varchar(45) DEFAULT NULL,
             `user_agent` varchar(255) DEFAULT NULL,
@@ -264,8 +257,8 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             KEY `idx_clicks_offer_created` (`affiliate_offer_id`, `created_at`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `contents` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            `category_id` bigint(20) unsigned DEFAULT NULL,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
+            `category_id` bigint(20) DEFAULT NULL,
             `type` varchar(255) NOT NULL DEFAULT 'guide',
             `title` varchar(255) NOT NULL,
             `slug` varchar(255) NOT NULL,
@@ -274,7 +267,7 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             `body` longtext NOT NULL,
             `status` varchar(255) NOT NULL DEFAULT 'draft',
             `hero_image` varchar(255) DEFAULT NULL,
-            `reading_time_minutes` smallint(5) unsigned NOT NULL DEFAULT 5,
+            `reading_time_minutes` smallint(5) NOT NULL DEFAULT 5,
             `published_at` timestamp NULL DEFAULT NULL,
             `meta_title` varchar(255) DEFAULT NULL,
             `meta_description` text DEFAULT NULL,
@@ -285,21 +278,21 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             KEY `idx_contents_type_status_published` (`type`, `status`, `published_at`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `content_products` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            `content_id` bigint(20) unsigned NOT NULL,
-            `product_id` bigint(20) unsigned NOT NULL,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
+            `content_id` bigint(20) NOT NULL,
+            `product_id` bigint(20) NOT NULL,
             `tier` varchar(255) NOT NULL DEFAULT 'balanced',
             `curation_reason` text DEFAULT NULL,
             `context_headline` varchar(255) DEFAULT NULL,
-            `sort_order` smallint(5) unsigned NOT NULL DEFAULT 0,
+            `sort_order` smallint(5) NOT NULL DEFAULT 0,
             `created_at` timestamp NULL DEFAULT NULL,
             `updated_at` timestamp NULL DEFAULT NULL,
             PRIMARY KEY (`id`),
             UNIQUE KEY `content_products_content_product_unique` (`content_id`, `product_id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `research_notes` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            `product_id` bigint(20) unsigned NOT NULL,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
+            `product_id` bigint(20) NOT NULL,
             `method` varchar(255) NOT NULL DEFAULT 'desk_research',
             `evidence_strength` varchar(255) NOT NULL DEFAULT 'moderate',
             `sources` longtext DEFAULT NULL,
@@ -317,12 +310,12 @@ async fn setup_mysql_test_db() -> (DatabaseConnection, tokio::sync::MutexGuard<'
             UNIQUE KEY `research_notes_product_id_unique` (`product_id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE `commission_entries` (
-            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            `affiliate_program_id` bigint(20) unsigned NOT NULL,
+            `id` bigint(20) NOT NULL AUTO_INCREMENT,
+            `affiliate_program_id` bigint(20) NOT NULL,
             `provider_ref` varchar(255) DEFAULT NULL,
             `period` varchar(255) NOT NULL,
             `status` varchar(255) NOT NULL DEFAULT 'estimated',
-            `amount` bigint(20) unsigned NOT NULL DEFAULT 0,
+            `amount` bigint(20) NOT NULL DEFAULT 0,
             `currency` varchar(16) NOT NULL DEFAULT 'USD',
             `paid_at` timestamp NULL DEFAULT NULL,
             `notes` text DEFAULT NULL,
@@ -351,11 +344,12 @@ fn test_config() -> SiteConfig {
     SiteConfig {
         app_name: "Read2Buy".into(),
         app_url: "https://read2buy.com".into(),
-        app_env: "local".into(),
+        app_env: "testing".into(),
         bind_addr: "127.0.0.1:9009".into(),
         database_url: "mysql://unused".into(),
         session_cookie_name: "read2buy_session".into(),
         session_lifetime_minutes: 120,
+        mfa_required_for_admin: false,
         turnstile_site_key: String::new(),
         turnstile_secret_key: String::new(),
         turnstile_hostnames: vec![],
@@ -952,6 +946,8 @@ async fn test_admin_access_rehash_and_crud_and_auth_flows() {
     let (st, _, adm_html) = send_req(&app, "GET", "/admin", Some(&a_cookie), None).await;
     assert_eq!(st, StatusCode::OK);
     assert!(adm_html.contains("Read2Buy Admin Desk"));
+    let (st, _, _) = send_req(&app, "GET", "/admin/2fa", Some(&a_cookie), None).await;
+    assert_eq!(st, StatusCode::OK);
 
     let (st, _, create_html) = send_req(&app, "GET", "/admin/products/create", Some(&a_cookie), None).await;
     assert_eq!(st, StatusCode::OK);
@@ -1038,4 +1034,24 @@ async fn test_admin_access_rehash_and_crud_and_auth_flows() {
     assert_eq!(st, StatusCode::FOUND);
     assert_eq!(mailer.messages().len(), 1);
     assert_eq!(password_reset_token::Entity::find().count(&db).await.unwrap(), 1);
+
+    let mut enrolled: user::ActiveModel = updated_admin.into();
+    enrolled.totp_enabled = Set(true);
+    enrolled.totp_secret = Set(Some("encrypted-placeholder".into()));
+    enrolled.update(&db).await.unwrap();
+    let (_, hdrs, html) = send_req(&app, "GET", "/login", None, None).await;
+    let fresh_cookie = extract_cookie(&hdrs).unwrap();
+    let csrf = extract_csrf(&html);
+    let (st, hdrs, _) = send_req(
+        &app, "POST", "/login", Some(&fresh_cookie),
+        Some(format!("_token={}&email=admin%40read2buy.com&password=password&remember=1", urlenc(&csrf))),
+    ).await;
+    assert_eq!(st, StatusCode::FOUND);
+    assert_eq!(hdrs.get(header::LOCATION).unwrap().to_str().unwrap(), "/login/2fa");
+    let pending_cookie = extract_cookie(&hdrs).unwrap();
+    let (st, hdrs, _) = send_req(&app, "GET", "/admin", Some(&pending_cookie), None).await;
+    assert_eq!(st, StatusCode::FOUND);
+    assert_eq!(hdrs.get(header::LOCATION).unwrap().to_str().unwrap(), "/login");
+    let (st, _, _) = send_req(&app, "GET", "/login/2fa", Some(&pending_cookie), None).await;
+    assert_eq!(st, StatusCode::OK);
 }
