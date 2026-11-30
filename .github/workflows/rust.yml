@@ -21,6 +21,21 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Configure read-only core dependency access
+        env:
+          CORE_READ_SSH_KEY: ${{ secrets.CORE_READ_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$CORE_READ_SSH_KEY"
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$CORE_READ_SSH_KEY" > "$HOME/.ssh/core_read_key"
+          chmod 600 "$HOME/.ssh/core_read_key"
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+          git config --global url."git@github.com:adiwitnos/sumopod-core.git".insteadOf "https://github.com/adiwitnos/sumopod-core.git"
+          echo 'CARGO_NET_GIT_FETCH_WITH_CLI=true' >> "$GITHUB_ENV"
+          echo "GIT_SSH_COMMAND=ssh -i $HOME/.ssh/core_read_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" >> "$GITHUB_ENV"
       - name: Install musl toolchain
         run: |
           sudo apt-get update -qq
